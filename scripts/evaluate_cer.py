@@ -3,7 +3,10 @@ from jiwer import cer
 
 # 文件路径
 GROUND_TRUTH = "../result/ground_truth.txt"
-RESULT_JSON = "../result/result.json"
+RESULT_JSON = "../result/whisper_result.json"
+
+# 输出结果文件
+OUTPUT_TXT = "../result/cer_whisper.txt"
 
 # 读取真实文本
 ground_truth = {}
@@ -26,7 +29,13 @@ with open(RESULT_JSON, "r", encoding="utf-8") as f:
 total_cer = 0
 count = 0
 
-print("\n========== CER评估结果 ==========\n")
+# 保存输出内容
+output_lines = []
+
+title = "\n========== CER评估结果 ==========\n"
+
+print(title)
+output_lines.append(title)
 
 for item in pred_results:
 
@@ -37,7 +46,9 @@ for item in pred_results:
     gt_text = ground_truth.get(audio_name)
 
     if gt_text is None:
-        print(f"{audio_name} 没有对应标准答案")
+        msg = f"{audio_name} 没有对应标准答案"
+        print(msg)
+        output_lines.append(msg + "\n")
         continue
 
     # CER计算
@@ -46,15 +57,34 @@ for item in pred_results:
     total_cer += error
     count += 1
 
-    print(f"音频: {audio_name}")
-    print(f"真实文本: {gt_text}")
-    print(f"识别文本: {pred_text}")
-    print(f"CER: {error:.4f}")
-    print("-" * 60)
+    result_text = (
+        f"音频: {audio_name}\n"
+        f"真实文本: {gt_text}\n"
+        f"识别文本: {pred_text}\n"
+        f"CER: {error:.4f}\n"
+        + "-" * 60
+    )
+
+    print(result_text)
+
+    output_lines.append(result_text + "\n")
 
 # 平均CER
 if count > 0:
+
     avg_cer = total_cer / count
 
-    print("\n========== 总体结果 ==========")
-    print(f"平均CER: {avg_cer:.4f}")
+    summary = (
+        "\n========== 总体结果 ==========\n"
+        f"平均CER: {avg_cer:.4f}"
+    )
+
+    print(summary)
+
+    output_lines.append(summary)
+
+# 保存到txt文件
+with open(OUTPUT_TXT, "w", encoding="utf-8") as f:
+    f.write("\n".join(output_lines))
+
+print(f"\nCER结果已保存到: {OUTPUT_TXT}")

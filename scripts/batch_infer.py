@@ -1,7 +1,8 @@
-#支持批量读入语音文件
+# 支持批量读入语音文件
 from funasr import AutoModel
 import os
 import json
+import time
 
 # 音频目录
 AUDIO_DIR = "../audio"
@@ -31,20 +32,31 @@ for file_name in os.listdir(AUDIO_DIR):
     print(f"\n正在识别: {file_name}")
 
     try:
+        # 开始计时
+        start_time = time.time()
+
         # 模型推理
         res = model.generate(
             input=file_path,
             batch_size_s=300
         )
 
+        # 结束计时
+        end_time = time.time()
+
+        # 计算耗时
+        cost_time = round(end_time - start_time, 2)
+
         text = res[0]["text"]
 
         print(f"识别结果: {text}")
+        print(f"耗时: {cost_time} 秒")
 
         # 保存结果
         item = {
             "audio": file_name,
-            "text": text
+            "text": text,
+            "time": cost_time
         }
 
         all_results.append(item)
@@ -58,9 +70,12 @@ with open(RESULT_JSON, "w", encoding="utf-8") as f:
 
 # 保存 TXT
 with open(RESULT_TXT, "w", encoding="utf-8") as f:
+
     for item in all_results:
-        f.write(f"{item['audio']}\n")
-        f.write(f"{item['text']}\n")
+
+        f.write(f"音频文件: {item['audio']}\n")
+        f.write(f"识别结果: {item['text']}\n")
+        f.write(f"识别耗时: {item['time']} 秒\n")
         f.write("-" * 50 + "\n")
 
 print("\n全部识别完成！")
